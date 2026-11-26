@@ -1,0 +1,1091 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=Great+Vibes&display=swap');
+
+:root {
+    --pink: #a9c9e8;
+    --dark-pink: #668db8;
+    --cream: #f2f7fc;
+    --text: #40566e;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: var(--cream);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+button {
+    font: inherit;
+    cursor: pointer;
+}
+
+/* ===== TELA INICIAL ===== */
+
+.screen {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+#intro h1 {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(2.8rem, 7vw, 5rem);
+    font-weight: 400;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #a57b8a;
+    margin-bottom: 30px;
+    font-size: 0.95rem;
+}
+
+.instruction {
+    font-size: 1.05rem;
+    margin-bottom: 25px;
+    line-height: 1.7;
+}
+
+/* ===== PUZZLE ===== */
+
+.puzzle-area {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    flex-wrap: wrap;
+}
+
+.board {
+    width: min(78vw, 360px);
+    aspect-ratio: 1;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    border: 5px solid white;
+    border-radius: 18px;
+    box-shadow: 0 10px 35px #b88c8c26;
+    overflow: hidden;
+    background: #f3dce2;
+}
+
+.tile {
+    background-image: url("foto.jpg");
+    background-size: 300% 300%;
+    border: 1px solid #ffffff80;
+}
+
+/* O espaço onde falta a peça */
+
+.empty {
+    background: #f6e6eb;
+    border: 2px dashed #d9a5b7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #c68ca0;
+    font-size: 1.7rem;
+}
+
+/* Peça que ela precisa arrastar */
+
+.piece-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.piece-label {
+    font-size: 0.85rem;
+    color: #a57b8a;
+}
+
+.piece {
+    width: 110px;
+    aspect-ratio: 1;
+    background-image: url("foto.jpg");
+    background-size: 300% 300%;
+    background-position: 100% 100%;
+    border: 4px solid white;
+    border-radius: 14px;
+    box-shadow: 0 8px 25px #b88c8c30;
+    touch-action: none;
+    cursor: grab;
+    transition: transform 0.2s;
+    z-index: 10;
+}
+
+.piece:active {
+    cursor: grabbing;
+    transform: scale(1.05);
+}
+
+.dragging {
+    position: fixed;
+    z-index: 9999;
+    pointer-events: none;
+    width: 110px;
+    aspect-ratio: 1;
+    transform: scale(1.08);
+    opacity: 0.95;
+}
+
+/* ===== BOTÃO ===== */
+
+.hint {
+    margin-top: 24px;
+    font-size: 0.8rem;
+    color: #b18b99;
+}
+
+/* ===== FLORES ===== */
+
+#flower-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: #fff4f8;
+    z-index: 20;
+    overflow: hidden;
+}
+
+.flower {
+    position: absolute;
+    font-size: clamp(35px, 7vw, 75px);
+    animation: flowerAppear 1s ease forwards, flowerFloat 3s ease-in-out infinite;
+    opacity: 0;
+}
+
+@keyframes flowerAppear {
+    from {
+        opacity: 0;
+        transform: scale(0) rotate(-40deg);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+@keyframes flowerFloat {
+    0%, 100% { translate: 0 0; }
+    50% { translate: 0 -18px; }
+}
+
+.flower-message {
+    position: absolute;
+    z-index: 2;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    background: #fff4f8b8;
+    backdrop-filter: blur(2px);
+    transition: opacity 1.5s;
+}
+
+.flower-message h2 {
+    font-family: 'Great Vibes', cursive;
+    font-size: clamp(3rem, 10vw, 6rem);
+    font-weight: 400;
+    color: #b66c8b;
+}
+
+.flower-message p {
+    font-size: 1rem;
+    color: #936779;
+}
+
+/* ===== TELA FINAL ===== */
+
+#final-screen {
+    display: none;
+    opacity: 0;
+    transition: opacity 2s;
+    background:
+        radial-gradient(ellipse at top, #fff0f4, transparent 60%),
+        var(--cream);
+}
+
+.final-content {
+    max-width: 600px;
+    width: 100%;
+}
+
+.final-title {
+    font-family: 'Great Vibes', cursive;
+    font-weight: 400;
+    font-size: clamp(3rem, 8vw, 5rem);
+    margin-bottom: 25px;
+}
+
+/* Disco de vinil */
+
+.record-container {
+    display: flex;
+    justify-content: center;
+    margin: 20px 0 30px;
+}
+
+.record {
+    width: 220px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+        repeating-radial-gradient(circle, #222 0px, #222 2px, #333 3px, #171717 5px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 15px 40px #0003;
+    animation: spin 5s linear infinite;
+    animation-play-state: paused;
+}
+
+.record.playing {
+    animation-play-state: running;
+}
+
+.record-center {
+    width: 75px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #d891aa;
+    border: 5px solid #f5c7d7;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+.music-button {
+    background: #d995ad;
+    color: white;
+    border: none;
+    border-radius: 30px;
+    padding: 13px 25px;
+    box-shadow: 0 5px 15px #d995ad40;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.music-button:hover {
+    background: #c57c99;
+    transform: translateY(-2px);
+}
+
+.letter {
+    background: white;
+    border: 1px solid #f1dce3;
+    border-radius: 20px;
+    padding: 30px;
+    margin-top: 30px;
+    box-shadow: 0 10px 35px #b88c8c18;
+    line-height: 1.9;
+    font-size: 1rem;
+    text-align: left;
+}
+
+.letter h3 {
+    font-family: 'Great Vibes', cursive;
+    font-size: 2.4rem;
+    color: #bd718b;
+    font-weight: 400;
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.letter p {
+    white-space: pre-line;
+}
+
+.signature {
+    text-align: right;
+    color: #bd718b;
+    font-family: 'Great Vibes', cursive;
+    font-size: 2rem;
+    margin-top: 20px;
+}
+
+.small-heart {
+    margin-top: 25px;
+    color: #d995ad;
+}
+
+/* ===== RESPONSIVO ===== */
+
+@media (max-width: 500px) {
+    .puzzle-area {
+        gap: 20px;
+    }
+
+    .board {
+        width: min(88vw, 340px);
+    }
+
+    .piece {
+        width: 90px;
+    }
+
+    .dragging {
+        width: 90px;
+    }
+
+    .letter {
+        padding: 22px;
+    }
+
+    .record {
+        width: 190px;
+    }
+}
+
+/* ===== NOVA PALETA AZUL ===== */
+
+body {
+    background: #f0f6fc;
+    color: #40566e;
+}
+
+#intro {
+    background:
+        radial-gradient(circle at top, #e0efff, transparent 65%),
+        #f0f6fc;
+}
+
+#intro h1 {
+    color: #547da7;
+}
+
+.subtitle,
+.piece-label {
+    color: #7899b9;
+}
+
+.instruction {
+    color: #526b86;
+}
+
+.board {
+    background: #dceafa;
+    border-color: #ffffff;
+    box-shadow: 0 10px 35px #789bc326;
+}
+
+.tile {
+    border-color: #ffffff80;
+}
+
+.empty {
+    background: #dceafa;
+    border: 2px dashed #7ea7d0;
+    color: #7298bf;
+}
+
+.piece {
+    border-color: white;
+    box-shadow: 0 8px 25px #789bc330;
+}
+
+.hint {
+    color: #7899b9;
+}
+
+/* Botão da música */
+.music-button {
+    background: #739ac2;
+    box-shadow: 0 5px 15px #739ac240;
+}
+
+.music-button:hover {
+    background: #5f85af;
+}
+
+/* Carta */
+.letter {
+    border-color: #dbe8f5;
+    box-shadow: 0 10px 35px #789bc218;
+}
+
+.letter h3,
+.signature,
+.small-heart {
+    color: #739ac2;
+}
+
+
+/* Fundo azul da animação das rosas */
+#flower-screen {
+    background: #eaf3fc;
+}
+
+.flower-message {
+    background: #eaf3fcbf;
+}
+
+.flower-message h2 {
+    color: #648ab3;
+}
+
+.flower-message p {
+    color: #718eac;
+}
+
+#final-screen {
+    background:
+        radial-gradient(ellipse at top, #e5f1ff, transparent 60%),
+        #f2f7fc;
+
+/* ===== TEMA COMPLETO MARROM ===== */
+
+:root {
+    --pink: #B08968;
+    --dark-pink: #6F4E37;
+    --cream: #F5EBDD;
+    --text: #4B3621;
+}
+
+/* Fundo e textos gerais */
+body {
+    background: #F5EBDD;
+    color: #4B3621;
+}
+
+/* Primeira tela */
+#intro {
+    background:
+        radial-gradient(circle at top, #E8D5BE, transparent 65%),
+        #F5EBDD;
+}
+
+#intro h1 {
+    color: #6F4E37;
+}
+
+.subtitle,
+.piece-label {
+    color: #9A7859;
+}
+
+.instruction {
+    color: #6F4E37;
+}
+
+.hint {
+    color: #A18465;
+}
+
+/* Quebra-cabeça */
+.board {
+    background: #E6D2BA;
+    border-color: #FFF9F0;
+    box-shadow: 0 10px 35px #6F4E3725;
+}
+
+.tile {
+    border-color: #FFFFFF55;
+}
+
+.empty {
+    background: #E9D9C6;
+    border: 2px dashed #A17C59;
+    color: #8B5E3C;
+}
+
+.piece {
+    border-color: #FFF9F0;
+    box-shadow: 0 8px 25px #6F4E3730;
+}
+
+/* Tela das animações */
+#flower-screen {
+    background: #EAD9C5;
+}
+
+.flower-message {
+    background: #F5EBDDCC;
+}
+
+.flower-message h2 {
+    color: #6F4E37;
+}
+
+.flower-message p {
+    color: #8B5E3C;
+}
+
+/* Tela final */
+#final-screen {
+    background:
+        radial-gradient(ellipse at top, #E8D5BE, transparent 60%),
+        #F5EBDD;
+}
+
+.final-title {
+    color: #6F4E37;
+}
+
+/* Disco de vinil */
+.record {
+    background:
+        repeating-radial-gradient(
+            circle,
+            #30251B 0px,
+            #30251B 2px,
+            #493728 3px,
+            #211910 5px
+        );
+    box-shadow: 0 15px 40px #30251B40;
+}
+
+.record-center {
+    background: #A67C52;
+    border-color: #D8B995;
+}
+
+/* Botão de música */
+.music-button {
+    background: #8B5E3C;
+    box-shadow: 0 5px 15px #8B5E3C40;
+    color: #FFF9F0;
+}
+
+.music-button:hover {
+    background: #6F4E37;
+}
+
+/* Carta */
+.letter {
+    background: #FFFCF7;
+    border-color: #E2CFB9;
+    box-shadow: 0 10px 35px #6F4E3718;
+    color: #4B3621;
+}
+
+.letter h3 {
+    color: #8B5E3C;
+}
+
+.signature,
+.small-heart {
+    color: #8B5E3C;
+}
+
+}
+/* ===================================
+   TEMA MARROM DEFINITIVO
+   =================================== */
+
+:root {
+    --pink: #B08968 !important;
+    --dark-pink: #6F4E37 !important;
+    --cream: #F5EBDD !important;
+    --text: #4B3621 !important;
+}
+
+/* FUNDO GERAL */
+body,
+.screen {
+    background-color: #F5EBDD !important;
+    color: #4B3621 !important;
+}
+
+/* PRIMEIRA TELA */
+#intro {
+    background: radial-gradient(circle at top, #E8D5BE, transparent 65%), #F5EBDD !important;
+}
+
+#intro h1,
+.final-title {
+    color: #6F4E37 !important;
+}
+
+.subtitle,
+.piece-label,
+.hint {
+    color: #9A7859 !important;
+}
+
+.instruction {
+    color: #6F4E37 !important;
+}
+
+/* TABULEIRO */
+.board {
+    background: #E6D2BA !important;
+    border-color: #FFF9F0 !important;
+    box-shadow: 0 10px 35px #6F4E3725 !important;
+}
+
+.empty {
+    background: #E9D9C6 !important;
+    border-color: #A17C59 !important;
+    color: #8B5E3C !important;
+}
+
+.piece {
+    border-color: #FFF9F0 !important;
+    box-shadow: 0 8px 25px #6F4E3730 !important;
+}
+
+/* ANIMAÇÃO */
+#flower-screen {
+    background: #EAD9C5 !important;
+}
+
+.flower-message {
+    background: #F5EBDDCC !important;
+}
+
+.flower-message h2 {
+    color: #6F4E37 !important;
+}
+
+.flower-message p {
+    color: #8B5E3C !important;
+}
+
+/* TELA FINAL */
+#final-screen {
+    background: radial-gradient(ellipse at top, #E8D5BE, transparent 60%), #F5EBDD !important;
+}
+
+/* DISCO */
+.record {
+    background: repeating-radial-gradient(
+        circle,
+        #30251B 0px,
+        #30251B 2px,
+        #493728 3px,
+        #211910 5px
+    ) !important;
+    box-shadow: 0 15px 40px #30251B40 !important;
+}
+
+.record-center {
+    background: #A67C52 !important;
+    border-color: #D8B995 !important;
+}
+
+/* BOTÕES */
+.music-button {
+    background: #8B5E3C !important;
+    color: #FFF9F0 !important;
+    box-shadow: 0 5px 15px #8B5E3C40 !important;
+}
+
+.music-button:hover {
+    background: #6F4E37 !important;
+}
+
+/* CARTA */
+.letter {
+    background: #FFFCF7 !important;
+    border-color: #E2CFB9 !important;
+    color: #4B3621 !important;
+    box-shadow: 0 10px 35px #6F4E3718 !important;
+}
+
+.letter h3,
+.signature,
+.small-heart {
+    color: #8B5E3C !important;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ===== 1. TELA DO QUEBRA-CABEÇA ===== -->
+
+<section class="screen" id="intro">
+
+    <h1>Só um presentinho para você...</h1>
+
+    <p class="subtitle"></p>
+
+    <p class="instruction">
+        Para chegar na surpresa, você tem que terminar de montar.<br>
+        
+    </p>
+
+    <div class="puzzle-area">
+
+        <div class="board" id="board">
+
+            <!-- Posição 1 -->
+            <div class="tile" style="background-position: 0% 0%"></div>
+
+            <!-- Posição 2 -->
+            <div class="tile" style="background-position: 50% 0%"></div>
+
+            <!-- Posição 3 -->
+            <div class="tile" style="background-position: 100% 0%"></div>
+
+            <!-- Posição 4 -->
+            <div class="tile" style="background-position: 0% 50%"></div>
+
+            <!-- Posição 5 -->
+            <div class="tile" style="background-position: 50% 50%"></div>
+
+            <!-- Posição 6 -->
+            <div class="tile" style="background-position: 100% 50%"></div>
+
+            <!-- Posição 7 -->
+            <div class="tile" style="background-position: 0% 100%"></div>
+
+            <!-- Posição 8 -->
+            <div class="tile" style="background-position: 50% 100%"></div>
+
+            <!-- Posição 9: lugar da peça -->
+            <div class="empty" id="emptySlot">♡</div>
+
+        </div>
+
+        <div class="piece-container">
+
+            <p class="piece-label"></p>
+
+            <div class="piece" id="piece"></div>
+
+            <p class="piece-label">Arraste até o lugar certo</p>
+
+        </div>
+
+    </div>
+
+    <p class="hint">Com carinho ♡</p>
+
+</section>
+
+
+<!-- ===== 2. TELA DAS FLORES ===== -->
+
+<section id="flower-screen">
+
+    <div id="flowers"></div>
+
+    <div class="flower-message" id="flowerMessage">
+        <h2>Para você... </h2>
+        <p>Porque você merece coisas bonitas.</p>
+    </div>
+
+</section>
+
+
+<!-- ===== 3. TELA FINAL ===== -->
+
+<section class="screen" id="final-screen">
+
+    <div class="final-content">
+
+        <h1 class="final-title">Te dedico essa música ♡</h1>
+
+        <div class="record-container">
+            <div class="record" id="record">
+                <div class="record-center">♡</div>
+            </div>
+        </div>
+
+        <button class="music-button" id="musicButton">
+            ♫ Tocar música
+        </button>
+
+        <!-- Troque music.mp3 pela música que você colocar na pasta -->
+        <audio id="music" src="music.mp3" loop></audio>
+
+        <div class="letter">
+
+            <h3>Para o meu amor</h3>
+
+            <p id="letterText">
+                Eu queria encontrar um jeito diferente de te mostrar o quanto você é especial para mim.
+
+            Às vezes, palavras parecem pequenas para explicar o amor que sinto, mas mesmo assim quero tentar.
+
+            Eu sou muito feliz por ter você na minha vida. Espero que nunca faltem motivos para sorrir, sonhos para realizar e pessoas que te lembrem o quanto você é incrível.
+
+            E, entre todas as coisas bonitas que existem no mundo, uma das minhas favoritas é poder compartilhar um pouquinho dele com você.
+
+            Eu te amo muito!
+            </p>
+
+            <div class="signature">
+                Com todo meu carinho ♡
+            </div>
+
+        </div>
+
+        <p class="small-heart">feito especialmente para você ♡</p>
+
+    </div>
+
+</section>
+
+
+<script>
+// ============================================
+// QUEBRA-CABEÇA - VERSÃO CORRIGIDA
+// ============================================
+
+const piece = document.getElementById("piece");
+const emptySlot = document.getElementById("emptySlot");
+
+let dragging = false;
+let offsetX = 0;
+let offsetY = 0;
+
+piece.addEventListener("pointerdown", (e) => {
+    if (piece.classList.contains("placed")) return;
+
+    dragging = true;
+
+    const rect = piece.getBoundingClientRect();
+
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
+
+    piece.style.position = "fixed";
+    piece.style.left = rect.left + "px";
+    piece.style.top = rect.top + "px";
+    piece.style.margin = "0";
+    piece.style.zIndex = "9999";
+
+    piece.classList.add("dragging");
+
+    document.body.appendChild(piece);
+
+    e.preventDefault();
+});
+
+document.addEventListener("pointermove", (e) => {
+    if (!dragging) return;
+
+    piece.style.left = (e.clientX - offsetX) + "px";
+    piece.style.top = (e.clientY - offsetY) + "px";
+});
+
+document.addEventListener("pointerup", () => {
+    if (!dragging) return;
+
+    dragging = false;
+    piece.classList.remove("dragging");
+
+    const pieceRect = piece.getBoundingClientRect();
+    const slotRect = emptySlot.getBoundingClientRect();
+
+    const pieceCenterX = pieceRect.left + pieceRect.width / 2;
+    const pieceCenterY = pieceRect.top + pieceRect.height / 2;
+
+    const slotCenterX = slotRect.left + slotRect.width / 2;
+    const slotCenterY = slotRect.top + slotRect.height / 2;
+
+    const distance = Math.hypot(
+        pieceCenterX - slotCenterX,
+        pieceCenterY - slotCenterY
+    );
+
+    // Se a peça chegar suficientemente perto, encaixa
+    if (distance < 110) {
+
+        piece.classList.add("placed");
+
+        emptySlot.innerHTML = "";
+        emptySlot.style.position = "relative";
+        emptySlot.style.overflow = "hidden";
+
+        piece.style.position = "absolute";
+        piece.style.left = "0";
+        piece.style.top = "0";
+        piece.style.width = "100%";
+        piece.style.height = "100%";
+        piece.style.margin = "0";
+        piece.style.border = "none";
+        piece.style.borderRadius = "0";
+        piece.style.boxShadow = "none";
+        piece.style.zIndex = "1";
+        piece.style.backgroundPosition = "100% 100%";
+        piece.style.cursor = "default";
+
+        emptySlot.appendChild(piece);
+
+        setTimeout(showFlowers, 700);
+
+    } else {
+
+        // Retorna a peça ao local inicial
+        piece.style.position = "";
+        piece.style.left = "";
+        piece.style.top = "";
+        piece.style.width = "";
+        piece.style.height = "";
+        piece.style.margin = "";
+        piece.style.border = "";
+        piece.style.borderRadius = "";
+        piece.style.boxShadow = "";
+        piece.style.zIndex = "";
+
+        document.querySelector(".piece-container").appendChild(piece);
+    }
+});
+
+
+// ============================================
+// 2. ANIMAÇÃO DAS FLORES
+// ============================================
+
+function showFlowers() {
+
+    document.getElementById("intro").style.display = "none";
+
+    const flowerScreen = document.getElementById("flower-screen");
+    flowerScreen.style.display = "block";
+
+    const flowersContainer = document.getElementById("flowers");
+
+    const flowers = Array(65).fill("🌻");
+
+    
+
+    flowers.forEach((flower, index) => {
+
+    const element = document.createElement("div");
+
+    element.classList.add("flower");
+    element.textContent = flower;
+
+    // Tamanhos aleatórios
+    const size = 20 + Math.random() * 65;
+    element.style.fontSize = size + "px";
+
+    // Posições aleatórias na tela
+    element.style.left = Math.random() * 95 + "%";
+    element.style.top = Math.random() * 95 + "%";
+
+    // Diferentes tons de azul
+    const brownTones = [
+        "#8B5E3C",
+        "#A67C52",
+        "#B08968",
+        "#6F4E37",
+        "#C8A887",
+        "#D8C1A3",
+        "#4B3621",
+        "#9A7859"
+    ];
+
+    element.style.color =
+    brownTones[Math.floor(Math.random() * brownTones.length)];
+
+    // Aparecem em momentos diferentes
+    element.style.animationDelay = (Math.random() * 1.5) + "s";
+
+    // Transparência aleatória
+    element.style.opacity = 0.5 + Math.random() * 0.5;
+
+    flowersContainer.appendChild(element);
+
+});
+
+    // Após a cena das flores, revela o disco
+    setTimeout(() => {
+
+        document.getElementById("flowerMessage").style.opacity = "0";
+
+        setTimeout(() => {
+
+            flowerScreen.style.transition = "opacity 1.5s";
+            flowerScreen.style.opacity = "0";
+
+            setTimeout(() => {
+
+                flowerScreen.style.display = "none";
+                flowerScreen.style.opacity = "1";
+
+                showFinal();
+
+            }, 1600);
+
+        }, 1200);
+
+    }, 5000);
+
+}
+
+
+// ============================================
+// 3. TELA FINAL
+// ============================================
+
+function showFinal() {
+
+    const finalScreen = document.getElementById("final-screen");
+
+    finalScreen.style.display = "flex";
+
+    setTimeout(() => {
+        finalScreen.style.opacity = "1";
+    }, 100);
+
+}
+
+
+// ============================================
+// 4. TOCAR / PAUSAR A MÚSICA
+// ============================================
+
+const music = document.getElementById("music");
+const musicButton = document.getElementById("musicButton");
+const record = document.getElementById("record");
+
+musicButton.addEventListener("click", () => {
+
+    if (music.paused) {
+
+        music.play();
+
+        record.classList.add("playing");
+
+        musicButton.textContent = "❚❚ Pausar nossa música";
+
+    } else {
+
+        music.pause();
+
+        record.classList.remove("playing");
+
+        musicButton.textContent = "♫ Continuar nossa música";
+
+    }
+
+});
+</script>
+
+</body>
+</html>
